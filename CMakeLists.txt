@@ -49,6 +49,9 @@ endif()
 add_library(pricing_core
     src/math.cpp
     src/pricing.cpp
+    src/portfolio.cpp
+    src/instruments.cpp
+    src/strategies.cpp
 )
 
 # PUBLIC: cualquier target que enlace con pricing_core encuentra
