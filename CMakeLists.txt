@@ -75,6 +75,7 @@ enable_testing()
 add_executable(unit_tests
     tests/test_math.cpp
     tests/test_black_scholes.cpp
+    tests/test_portfolio.cpp
 )
 target_link_libraries(unit_tests PRIVATE Catch2::Catch2WithMain pricing_core project_warnings)
 

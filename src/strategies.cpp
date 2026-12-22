@@ -1,5 +1,6 @@
 #include "pricing/strategies.h"
 #include <stdexcept>
+#include <cmath>
 
 
 
@@ -66,8 +67,12 @@ namespace pricing {
 
         if (!(strike_low < strike_mid && strike_mid < strike_high))
             throw std::invalid_argument("make_butterfly: strikes must be ordered as strike_low < strike_mid < strike_high");
-        if (!(strike_mid - strike_low == strike_high - strike_mid))
-            throw std::invalid_argument("make_butterfly: strikes must be equidistant, i.e. strike_mid - strike_low == strike_high - strike_mid");
+
+        const double rel_tol = 1e-10;
+        const double gap_low = strike_mid - strike_low;
+        const double gap_high = strike_high - strike_mid;
+        if (!(std::abs(gap_low - gap_high) <= rel_tol * strike_high))
+            throw std::invalid_argument("make_butterfly: strikes must be equally spaced");
 
         return Portfolio{
             Position{long_call_1, +1.0},
