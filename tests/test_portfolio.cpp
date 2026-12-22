@@ -36,3 +36,41 @@ TEST_CASE("value(EuropeanOption) matches the Black-Scholes kernel", "[portfolio]
     REQUIRE(v_put.delta == Catch::Approx(pricing::delta_put(p)).epsilon(1e-12));
 
 } 
+
+// Now we check the linearity: the value should be sum of quantity x option value
+TEST_CASE("Empty portfolio value is 0", "[portfolio]") {
+
+    const pricing::Portfolio empty{};
+
+    const pricing::Valuation v = pricing::value(empty, market_data);
+
+    REQUIRE(v.price == 0.0);
+    REQUIRE(v.delta == 0.0);
+}
+
+TEST_CASE("Portfolio with two calls should be worth 2*value of one call", "[portfolio]") {
+
+    const pricing::EuropeanOption call{pricing::OptionType::Call, 105.0, 0.75};
+
+    const pricing::Portfolio portf_2calls{pricing::Position{call, +2.0}};
+
+    const pricing::Valuation v_portf = pricing::value(portf_2calls, market_data);
+    const pricing::Valuation v_call = pricing::value(call, market_data);
+
+    REQUIRE(v_portf.price == Catch::Approx(2*v_call.price).epsilon(1e-12));
+    REQUIRE(v_portf.delta == Catch::Approx(2*v_call.delta).epsilon(1e-12));
+}
+
+TEST_CASE("Portfolio with one long and short should cancell out", "[portfolio]") {
+
+    const pricing::EuropeanOption call{pricing::OptionType::Call, 105.0, 0.75};
+    
+
+    const pricing::Portfolio portf{pricing::Position{call, +1.0}, pricing::Position{call, -1.0},};
+
+    const pricing::Valuation v_portf = pricing::value(portf, market_data);
+
+
+    REQUIRE(v_portf.price == 0.0);
+    REQUIRE(v_portf.delta == 0.0);
+}
