@@ -41,6 +41,40 @@ TEST_CASE("Put-call parity holds across strikes", "[analytic][parity]") {
     REQUIRE(lhs == Catch::Approx(rhs).margin(1e-10));
 }
 
+// With dividends: C - P = S e^{-qT} - K e^{-rT}, and differentiating in S,
+// delta_call - delta_put = e^{-qT}.
+TEST_CASE("Put-call parity holds with a dividend yield", "[analytic][parity][dividend]") {
+    pricing::BSParams p = HULL;
+    p.strike = GENERATE(60.0, 100.0, 150.0);
+    p.q = 0.03;
+
+    const double dividend_factor = std::exp(-p.q * p.time);
+    const double expected = p.spot * dividend_factor - p.strike * std::exp(-p.rate * p.time);
+
+    REQUIRE(pricing::bs_call(p) - pricing::bs_put(p) == Catch::Approx(expected).margin(1e-10));
+    REQUIRE(pricing::delta_call(p) - pricing::delta_put(p) == Catch::Approx(dividend_factor).epsilon(1e-12));
+}
+
+// Parity alone cannot detect a wrong d1, because the error cancels in C - P.
+// Comparing delta with the slope of the price does detect it.
+TEST_CASE("Deltas with a dividend yield match finite differences", "[analytic][delta][dividend]") {
+    pricing::BSParams p = HULL;
+    p.strike = GENERATE(80.0, 100.0, 120.0);
+    p.q = 0.03;
+
+    const double h = 1e-3;
+    pricing::BSParams up = p;
+    pricing::BSParams down = p;
+    up.spot += h;
+    down.spot -= h;
+
+    const double call_slope = (pricing::bs_call(up) - pricing::bs_call(down)) / (2.0 * h);
+    const double put_slope = (pricing::bs_put(up) - pricing::bs_put(down)) / (2.0 * h);
+
+    REQUIRE(pricing::delta_call(p) == Catch::Approx(call_slope).margin(1e-7));
+    REQUIRE(pricing::delta_put(p) == Catch::Approx(put_slope).margin(1e-7));
+}
+
 TEST_CASE("Degenerate cases: zero time and zero volatility", "[analytic][edge]") {
     SECTION("At expiry (T = 0) the price is the intrinsic value") {
         pricing::BSParams p{110.0, 100.0, 0.05, 0.2, 0.0};
