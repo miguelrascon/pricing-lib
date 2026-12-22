@@ -23,7 +23,7 @@ namespace pricing {
             Position{long_call, +1.0}, //long call
             Position{short_call, -1.0} //short call
         };
-    };
+    }
 
     Portfolio make_bear_put_spread(double strike_low, double strike_high, double maturity){
 
@@ -40,7 +40,7 @@ namespace pricing {
             Position{short_put, -1.0}, //short put
             Position{long_put, +1.0} //long put
         };
-    };
+    }
 
     Portfolio make_straddle(double strike, double maturity){
         const EuropeanOption long_call{OptionType::Call, strike, maturity};
@@ -53,7 +53,7 @@ namespace pricing {
             Position{long_call, +1.0},
             Position{long_put, +1.0}
         };
-    };
+    }
 
     Portfolio make_butterfly(double strike_low, double strike_mid, double strike_high, double maturity){
         const EuropeanOption long_call_1{OptionType::Call, strike_low, maturity};
@@ -79,6 +79,6 @@ namespace pricing {
             Position{short_call, -2.0},
             Position{long_call_2, +1.0}
         };
-    };    
+    }
 
 } // namespace pricing

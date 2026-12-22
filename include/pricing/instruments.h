@@ -8,7 +8,7 @@ namespace pricing {
     struct MarketData{
         double spot; // S (>0)
         double rate; // r continuously compounded (might be negative)
-        double vol; // sigma annualiseed (>=0)
+        double vol; // sigma annualised (>=0)
         double q = 0.0; // continuous dividend yield. (finite)
     };
 
