@@ -74,3 +74,37 @@ TEST_CASE("Portfolio with one long and short should cancell out", "[portfolio]")
     REQUIRE(v_portf.price == 0.0);
     REQUIRE(v_portf.delta == 0.0);
 }
+
+TEST_CASE("Portfolio rejects invalid input data", "[portfolio]") {
+    const pricing::EuropeanOption call{pricing::OptionType::Call, 105.0, 0.75};
+    pricing::MarketData bad_market = market_data;
+
+    SECTION("Invalid negative spot"){
+        
+        bad_market.spot = -2.0;
+        REQUIRE_THROWS_AS(pricing::value(call, bad_market), std::invalid_argument);
+    }
+    SECTION("Infinite volatility"){
+        bad_market.vol = std::numeric_limits<double>::infinity();
+        REQUIRE_THROWS_AS(pricing::value(call, bad_market), std::invalid_argument);
+    }
+    SECTION("Negative Maturity"){
+        const pricing::EuropeanOption call_bad{pricing::OptionType::Call, 105.0, -0.75};
+        REQUIRE_THROWS_AS(pricing::value(call_bad, market_data), std::invalid_argument);
+    }
+    SECTION("Negative Strike"){
+        const pricing::EuropeanOption call_bad{pricing::OptionType::Call, -105.0, 0.75};
+        REQUIRE_THROWS_AS(pricing::value(call_bad, market_data), std::invalid_argument);
+    }
+    SECTION("Empty Portfolio and bad market"){
+        const pricing::Portfolio empty{};
+        bad_market.spot = -2.0;
+        REQUIRE_THROWS_AS(pricing::value(empty, bad_market), std::invalid_argument);
+    }
+    SECTION("NaN quantity"){
+    const double nan = std::numeric_limits<double>::quiet_NaN();
+    const pricing::Portfolio bad_portfolio{pricing::Position{call, nan}};
+    REQUIRE_THROWS_AS(pricing::value(bad_portfolio, market_data), std::invalid_argument);
+    }
+    
+}
