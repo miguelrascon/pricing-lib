@@ -10,7 +10,7 @@ namespace pricing {
     // (all finite).
     Portfolio make_bull_call_spread(double strike_low, double strike_high, double maturity);
 
-     // Builds a bear call spread: long put at strike low, short put at strike high, both with the same maturity. 
+     // Builds a bear call spread: short put at strike low, long put at strike high, both with the same maturity. 
      // Wins money when spot stays between strike low nad strike high (better when it close to strike low)
      // Throws std::invalid_argument unless 0 < strike_low < strike_high and maturity >= 0
     // (all finite).
