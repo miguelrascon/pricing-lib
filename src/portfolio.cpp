@@ -1,4 +1,7 @@
 #include "pricing/portfolio.h"
+#include <cmath>
+#include <stdexcept>
+
 
 namespace pricing {
 
@@ -15,6 +18,10 @@ namespace pricing {
 
         for (const Position& pos : portfolio) {
             // Dispatches to the right instrument type via the variant overload.
+
+        if (!std::isfinite(pos.quantity))
+                throw std::invalid_argument("Position: quantity must be finite");
+
             const Valuation v = value(pos.instrument, market);
 
             total.price += pos.quantity * v.price;
