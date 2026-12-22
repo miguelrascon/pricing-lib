@@ -11,7 +11,7 @@ namespace pricing {
         double rate;    // r: tipo libre de riesgo, compuesto en continuo (puede ser negativo)
         double vol;     // sigma: volatilidad anualizada (>= 0)
         double time;    // T: tiempo hasta vencimiento en años (>= 0)
-        double q=0.0;       // Continuous diviend yield (annualised) (finite)
+        double q=0.0;       // Continuous dividend yield (annualised) (finite)
     };
 
     // Comprueba que los parámetros son válidos.
