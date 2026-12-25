@@ -138,4 +138,15 @@ namespace pricing {
         return call_delta - dividend_factor(p);
     }
 
+
+    // Gamma 
+    double gamma(const BSParams& p) {
+        return dividend_factor(p) * math::norm_pdf(d1(p)) / (p.spot * p.vol * std::sqrt(p.time));
+    }
+    
+    double vega(const BSParams& p) {
+        return p.spot *  dividend_factor(p) * math::norm_pdf(d1(p)) * std::sqrt(p.time);
+    }
+
+
 }  // namespace pricing

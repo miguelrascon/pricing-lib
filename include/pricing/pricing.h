@@ -33,4 +33,8 @@ namespace pricing {
     double delta_call(const BSParams& params);
     double delta_put(const BSParams& params);
 
+    double gamma(const BSParams& params);
+
+    double vega(const BSParams& params);
+
 }  // namespace pricing
